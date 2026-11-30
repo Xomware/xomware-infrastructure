@@ -37,7 +37,7 @@ resource "aws_acm_certificate_validation" "cdn" {
   validation_record_fqdns = [for record in aws_route53_record.cdn_cert_validation : record.fqdn]
 }
 
-# Origin Access Control — preferred over legacy OAI for KMS-encrypted buckets.
+# Origin Access Control — preferred over legacy OAI.
 resource "aws_cloudfront_origin_access_control" "avatars" {
   name                              = "${var.app_name}-avatars-oac"
   description                       = "OAC for xomware-avatars bucket"

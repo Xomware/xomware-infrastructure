@@ -1,6 +1,6 @@
 #**********************
 # Users service - Avatars S3 bucket
-# Public access blocked, KMS encryption, versioning enabled.
+# Public access blocked, SSE-S3 encryption, versioning enabled.
 # CORS PUT from xomware web frontends + localhost.
 # Lifecycle: noncurrent versions deleted at 90d.
 #**********************
@@ -28,10 +28,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "avatars" {
   bucket = aws_s3_bucket.avatars.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_alias.web_app.target_key_arn
+      sse_algorithm = "AES256"
     }
-    bucket_key_enabled = true
   }
 }
 

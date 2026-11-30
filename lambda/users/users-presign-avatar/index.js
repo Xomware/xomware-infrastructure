@@ -7,7 +7,6 @@ const { randomUUID } = require('crypto');
 const region = process.env.AWS_REGION || 'us-east-1';
 const BUCKET = process.env.AVATARS_BUCKET_NAME;
 const CDN_BASE = process.env.AVATARS_CDN_URL || 'https://cdn.xomware.com';
-const KMS_KEY_ARN = process.env.AVATARS_KMS_KEY_ARN || '';
 const URL_TTL_SECONDS = 5 * 60;
 
 const s3 = new S3Client({ region });
@@ -61,9 +60,8 @@ exports.handler = async (event) => {
       Bucket: BUCKET,
       Key: key,
       ContentType: contentType,
-      ServerSideEncryption: 'aws:kms',
+      ServerSideEncryption: 'AES256',
     };
-    if (KMS_KEY_ARN) putParams.SSEKMSKeyId = KMS_KEY_ARN;
 
     const command = new PutObjectCommand(putParams);
     const uploadUrl = await getSignedUrl(s3, command, { expiresIn: URL_TTL_SECONDS });

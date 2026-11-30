@@ -23,8 +23,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "workspace_config"
   bucket = aws_s3_bucket.workspace_config.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm     = "aws:kms"
-      kms_master_key_id = aws_kms_alias.web_app.target_key_arn
+      sse_algorithm = "AES256"
     }
   }
 }
@@ -103,14 +102,6 @@ resource "aws_iam_role_policy" "file_editor_s3" {
           "arn:aws:s3:::${var.terraform_state_bucket}",
           "arn:aws:s3:::${var.terraform_state_bucket}/*"
         ]
-      },
-      {
-        Effect = "Allow"
-        Action = [
-          "kms:Decrypt",
-          "kms:GenerateDataKey"
-        ]
-        Resource = [aws_kms_alias.web_app.target_key_arn]
       }
     ]
   })
