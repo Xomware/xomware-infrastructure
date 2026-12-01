@@ -158,6 +158,9 @@ module "users_api" {
   domain_name     = "api.${local.domain_name}"
   certificate_arn = aws_acm_certificate_validation.users_api.certificate_arn
 
+  throttling_rate_limit  = 20
+  throttling_burst_limit = 50
+
   services = {
     users = {
       path_prefix = "users"
@@ -184,5 +187,20 @@ resource "aws_route53_record" "users_api" {
     name                   = module.users_api.domain_regional_domain_name
     zone_id                = module.users_api.domain_regional_zone_id
     evaluate_target_health = true
+  }
+}
+
+# POST /events/track is unauthenticated and writes to a PAY_PER_REQUEST table.
+# The regional WAF used to rate-limit it per IP; this caps it account-wide instead.
+resource "aws_api_gateway_method_settings" "events_track" {
+  rest_api_id = module.users_api.rest_api_id
+  stage_name  = module.users_api.stage_name
+  method_path = "events/track/POST"
+
+  settings {
+    metrics_enabled        = true
+    logging_level          = "INFO"
+    throttling_rate_limit  = 5
+    throttling_burst_limit = 10
   }
 }
