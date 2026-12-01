@@ -17,7 +17,7 @@
 | Total ACM certs | 16 |
 | Total API Gateways | 6 REST v1 + 2 HTTP v2 |
 | Total Cognito User Pools | 1 (shared `xomware-users`) |
-| Total WAF ACLs | 2 (1 CloudFront + 1 Regional) |
+| Total WAF ACLs | 1 (CloudFront) |
 | Total Secrets Manager secrets | 4 |
 
 ## 2. Cost trend
@@ -102,7 +102,7 @@
 - KMS: 1 customer key (`Web App S3 bucket`)
 - S3 buckets: xomware.com, xomware-avatars
 - Cognito User Pool: `xomware-users` (shared identity for xomappetit + future apps)
-- Shared WAF ACLs: 1 CloudFront + 1 Regional (consumed by ALL apps via SSM)
+- Shared WAF ACL: 1 CloudFront (consumed by ALL apps via SSM)
 
 ## 5. Cross-cutting resources
 
@@ -145,11 +145,10 @@ All within free tier on data transfer. Each distribution has fixed minimums (~$0
 
 `xomify.com`, `xomper.com`, `xomcloud.com` each have just 2 records — basically NS + SOA. **Could potentially delete these zones if you don't actually use those bare domains** (everything resolves under xomware.com subdomains anyway). Saves $1.50/mo.
 
-### WAF ACLs (2 × $5/mo = $10/mo + rule fees)
+### WAF ACLs (1 × $5/mo + rule fees)
 - `xomware-cloudfront-waf-cloudfront` (CloudFront-scope, used for static frontend distributions)
-- `xomware-regional-waf-regional` (Regional, used for API Gateway stages)
 
-Both shared across all apps via SSM lookup pattern. **Already optimized** — can't easily cut without losing protection.
+Shared across all apps via SSM lookup pattern. The regional ACL on API Gateway stages was removed: per-resource WAF pricing made it ~$73/mo across 10 stages.
 
 ### Secrets Manager (4 secrets × $0.40/mo = $1.60/mo)
 - secret_key
