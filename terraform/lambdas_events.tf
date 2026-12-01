@@ -8,8 +8,7 @@
 # split across two routes rather than decoded in the lambda.
 #
 # Reuses the admin lambda IAM role: it already grants PutItem on
-# xomware-events plus the KMS grants for the table's CMK, which is exactly
-# and only what this needs. BatchWriteItem is added there for this function.
+# xomware-events, which is exactly and only what this needs. BatchWriteItem is added there for this function.
 #**********************
 
 data "archive_file" "events_track" {

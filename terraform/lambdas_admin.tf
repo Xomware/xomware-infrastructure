@@ -72,13 +72,6 @@ data "aws_iam_policy_document" "admin_lambda" {
     ]
   }
 
-  # Events table is KMS-encrypted under the web_app key.
-  statement {
-    effect    = "Allow"
-    actions   = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
-    resources = [aws_kms_alias.web_app.target_key_arn]
-  }
-
   # Cost Explorer — read-only.
   statement {
     effect    = "Allow"
